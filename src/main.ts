@@ -515,7 +515,8 @@ function showStats(): void {
     ${line('statStreak', l.streak, c.streak)}${line('statBest', l.bestStreak, c.bestStreak)}
     ${line('statDaily', currentDailyStreak(l, today()), currentDailyStreak(c, today()))}
     ${line('statPar', l.parWins, '–')}${line('statFewest', '–', c.fewest || '–')}
-    </tbody></table><p class="note">${t('statNote')}</p>`);
+    </tbody></table><p class="note">${t('statNote')}</p>
+    <button type="button" id="reset-scores" class="reset-scores">${t('resetScores')}</button>`);
 }
 
 // ---------------------------------------------------------------- input
@@ -526,6 +527,12 @@ document.addEventListener('click', (event) => {
   if (!button) return;
   // After a mouse or touch click, let go of focus so that Enter plays instead of re-clicking.
   if (event.detail > 0) button.blur();
+  if (button.id === 'reset-scores') {
+    if (!confirm(t('resetConfirm'))) return;
+    for (const m of ['ladder', 'code']) save(`stats:${m}`, emptyStats());
+    showStats();
+    return;
+  }
   const { mode, source, length, key, place } = button.dataset;
   if (mode) {
     changeSettings({ mode: mode as Mode });
